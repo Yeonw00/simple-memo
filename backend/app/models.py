@@ -1,5 +1,6 @@
-# SQLAlchemy의 컬럼 타입들을 import
-from sqlalchemy import Column, Integer, String, DateTime
+# SQLAlchemy 2.0 스타일 import
+from sqlalchemy import String
+from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime, timezone
 
 # database.py에서 만든 Base 클래스를 가져옴
@@ -11,16 +12,15 @@ class Memo(Base):
     # 실제 DB에 만들어질 테이블 이름
     __tablename__ = "memos"
 
-    # 컬럼 정의 (Java의 @Id, @Column 등과 비슷)
-    id = Column(Integer, primary_key=True, index=True)  # 자동 증가 PK
-    title = Column(String, nullable=False)               # 메모 제목 (필수)
-    content = Column(String, nullable=False)              # 메모 내용 (필수)
-    created_at = Column(                                  # 생성 시간 (자동 기록)
-        DateTime,
+    # Mapped[타입]: 이 컬럼이 파이썬에서 어떤 타입인지 명시
+    # mapped_column(): Column()의 2.0 버전 (타입 체커가 이해할 수 있음)
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    content: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
         default=lambda: datetime.now(timezone.utc),
     )
-    updated_at = Column(                                  # 수정 시간 (자동 갱신)
-        DateTime,
+    updated_at: Mapped[datetime] = mapped_column(
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
     )
